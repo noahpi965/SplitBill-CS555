@@ -64,3 +64,28 @@ def clear_outbox():
     OUTBOX.clear()
     yield
     OUTBOX.clear()
+
+
+@pytest.fixture
+def join_group(client):
+    """Have the user owning `headers` join `group` through its invite code."""
+    def _join(group, headers):
+        r = client.post(f"/api/invites/{group['invite_code']}/join", headers=headers)
+        assert r.status_code in (200, 201)
+    return _join
+
+
+@pytest.fixture
+def trio(client, register, make_group, join_group):
+    """Alice (admin), Bob and Carol in one group (id 1). Returns a dict."""
+    alice_h, alice = register("Alice")
+    bob_h, bob = register("Bob")
+    carol_h, carol = register("Carol")
+    group = make_group(alice_h)
+    join_group(group, bob_h)
+    join_group(group, carol_h)
+    return {
+        "group": group, "gid": group["id"],
+        "alice_h": alice_h, "bob_h": bob_h, "carol_h": carol_h,
+        "alice": alice, "bob": bob, "carol": carol,
+    }

@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   backend-test:
@@ -25,6 +24,11 @@ jobs:
 
       - name: Install backend dependencies
         run: pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        run: |
+          pip install ruff==0.17.6
+          ruff check .
 
       - name: Run pytest
         run: pytest tests/ -v
@@ -47,6 +51,9 @@ jobs:
 
       - name: Install frontend dependencies
         run: npm ci
+
+      - name: Run UI tests (vitest)
+        run: npm test
 
       - name: Build frontend
         run: npm run build

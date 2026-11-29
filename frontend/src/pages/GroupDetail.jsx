@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
-import axios, { setActiveGroupId } from '../api'
+import axios, { downloadFile, setActiveGroupId } from '../api'
 import Avatar from '../components/Avatar'
 
 // US18: members tab with roles · US19: remove member · US17: invite link / QR · US27: simplify toggle
@@ -11,6 +11,7 @@ export default function GroupDetail() {
   const [members, setMembers] = useState([])
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [range, setRange] = useState({ start: '', end: '' })
 
   const load = () => {
     axios.get(`/api/groups/${id}`)
@@ -48,12 +49,27 @@ export default function GroupDetail() {
     }
   }
 
+  // US37
+  const exportLedger = async () => {
+    setError('')
+    setMessage('')
+    const params = {}
+    if (range.start) params.start = range.start
+    if (range.end) params.end = range.end
+    try {
+      const name = await downloadFile(`/api/groups/${id}/export`, params, 'ledger.csv')
+      setMessage(`Downloaded ${name}.`)
+    } catch (err) {
+      setError(err.response?.status === 400 ? 'Check the start and end dates.' : 'Could not export the ledger.')
+    }
+  }
+
   if (!group) return <div>{error ? <div className="alert alert-error">{error}</div> : 'Loading…'}</div>
 
   return (
     <div>
       <div className="page-header">
-        <span className="tag">US17 · US18 · US19</span>
+        <span className="tag">US17 · US18 · US19 · US37</span>
         <h2>{group.name}</h2>
         <p>{group.group_type} group · {group.member_count} member{group.member_count === 1 ? '' : 's'}</p>
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setActiveGroupId(group.id); setMessage('This group is now used for bills and balances.') }}>Use for bills</button>
@@ -85,6 +101,22 @@ export default function GroupDetail() {
             <input readOnly value={inviteLink} onFocus={e => e.target.select()} aria-label="Invite link" />
             <p className="muted">Share this link or let a friend scan the QR code. Invite code: <code>{group.invite_code}</code></p>
           </div>
+        </div>
+      </div>
+
+      <div className="card" style={{ marginTop: 24 }}>
+        <h3>Export ledger</h3>
+        <p className="muted" style={{ marginTop: 0 }}>Download every bill and settled payment as a CSV file for Excel or Google Sheets. Leave the dates empty to export everything.</p>
+        <div className="inline-form">
+          <div className="field">
+            <label htmlFor="export-start">From</label>
+            <input id="export-start" type="date" value={range.start} onChange={e => setRange({ ...range, start: e.target.value })} />
+          </div>
+          <div className="field">
+            <label htmlFor="export-end">To</label>
+            <input id="export-end" type="date" value={range.end} onChange={e => setRange({ ...range, end: e.target.value })} />
+          </div>
+          <button type="button" className="btn" onClick={exportLedger}>⬇️ Download CSV</button>
         </div>
       </div>
 

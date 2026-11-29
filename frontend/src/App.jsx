@@ -15,6 +15,7 @@ import GroupDetail    from './pages/GroupDetail'
 import JoinGroup      from './pages/JoinGroup'
 import SettlementHistory from './pages/SettlementHistory'
 import Avatar         from './components/Avatar'
+import NotificationBell from './components/NotificationBell'
 import { clearSession, getStoredUser } from './api'
 
 const NAV_ITEMS = [
@@ -69,6 +70,7 @@ export default function App() {
           <div className="nav-auth">
             {user ? (
               <>
+                <NotificationBell />
                 <NavLink to="/profile" className="nav-link"><Avatar name={user.name} src={user.avatar} /> {user.name}</NavLink>
                 <button type="button" className="nav-link nav-button" onClick={logout}>Log out</button>
               </>
