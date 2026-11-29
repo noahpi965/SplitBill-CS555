@@ -40,7 +40,8 @@ def create_app(testing=False):
     # Sprint 4
     from routes.notifications import notifications_bp
     from routes.export        import export_bp
-    for bp in (notifications_bp, export_bp):
+    from routes.payments      import payments_bp
+    for bp in (notifications_bp, export_bp, payments_bp):
         app.register_blueprint(bp, url_prefix="/api")
 
     with app.app_context():

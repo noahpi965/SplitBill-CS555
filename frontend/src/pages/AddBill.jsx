@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import axios, { getActiveGroupId } from '../api'
+import { CategorySelect, useCategories } from '../components/categories'
 
 const EMPTY_FORM = {
   title: '', total_amount: '', paid_by: '', group_id: getActiveGroupId(), participants: '', category: 'General', date: '',
@@ -58,6 +59,7 @@ export default function AddBill() {
   const [ratios, setRatios] = useState({})
   const [message, setMessage] = useState('')
   const [errors, setErrors] = useState({})
+  const categories = useCategories()
 
   const names = parseNames(form.participants)
   const ratioSum = round2(names.reduce((sum, name) => sum + Number(ratios[name] || 0), 0))
@@ -111,7 +113,7 @@ export default function AddBill() {
   return (
     <div>
       <div className="page-header">
-        <span className="tag">US01 · US02</span>
+        <span className="tag">US01 · US02 · US23</span>
         <h2>Add a Shared Bill</h2>
         <p>Record an expense and split it evenly or by a custom ratio.</p>
       </div>
@@ -135,7 +137,7 @@ export default function AddBill() {
           </div>
           <div className="field">
             <label htmlFor="category">Category</label>
-            <input id="category" placeholder="General" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} />
+            <CategorySelect value={form.category} categories={categories} onChange={category => setForm({ ...form, category })} />
           </div>
           <div className="field">
             <label htmlFor="date">Date</label>

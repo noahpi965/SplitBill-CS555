@@ -2,6 +2,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 from flask import Blueprint, jsonify, request
+from categories import CATEGORIES, ICONS, normalize_category
 from extensions import db
 from models import Bill, BillParticipant, Group, Reminder, Settlement, User
 from notify import notify_group
@@ -140,6 +141,10 @@ def _validate_bill(data):
     if participant_error:
         errors["participants"] = participant_error
 
+    category, category_error = normalize_category(data.get("category"))
+    if category_error:
+        errors["category"] = category_error
+
     split_type = percents = None
     if participants:
         split_type, percents, ratio_error = _parse_ratios(participants, data)
@@ -161,7 +166,7 @@ def _validate_bill(data):
         "total_amount": round(amount, 2),
         "paid_by":      paid_by.strip(),
         "group_id":     group_id,
-        "category":     (data.get("category") or "General").strip() or "General",
+        "category":     category,
         "participants": participants,
         "split_type":   split_type,
         "percents":     percents,
@@ -335,12 +340,16 @@ def get_bills():
     if group_id is None:
         return jsonify({"error": "group_id query parameter is required"}), 400
 
-    bills = (
-        Bill.query.filter_by(group_id=group_id)
-        .order_by(Bill.created_at.desc(), Bill.id.desc())
-        .all()
-    )
+    query = Bill.query.filter_by(group_id=group_id)
+    raw_category = request.args.get("category")
+    if raw_category:
+        category, category_error = normalize_category(raw_category)
+        if category_error:
+            return jsonify({"error": category_error}), 400
+        query = query.filter(Bill.category == category)
+    bills = query.order_by(Bill.created_at.desc(), Bill.id.desc()).all()
     body = {"group_id": group_id, "bills": [b.to_dict() for b in bills]}
+    body["category_icons"] = ICONS
     names = set()
     for b in bills:
         names.add(b.paid_by)
@@ -349,6 +358,45 @@ def get_bills():
     if not bills:
         body["message"] = "No bills yet. Add one!"
     return jsonify(body), 200
+
+
+# ── US23: Categorize Expense Items ───────────────────────────────────────────
+@bills_bp.route("/categories", methods=["GET"])
+def list_categories():
+    """
+    Built-in categories, plus per-category bill counts and totals when
+    ?group_id=<int> is given. Custom categories already used in the group are included.
+    """
+    items = [{"name": c["name"], "icon": c["icon"], "bill_count": 0, "total": 0.0} for c in CATEGORIES]
+    group_id = request.args.get("group_id", type=int)
+    if group_id is not None:
+        index = {c["name"]: c for c in items}
+        for bill in Bill.query.filter_by(group_id=group_id).all():
+            row = index.get(bill.category)
+            if row is None:
+                row = {"name": bill.category, "icon": "🏷️", "bill_count": 0, "total": 0.0}
+                index[bill.category] = row
+                items.append(row)
+            row["bill_count"] += 1
+            row["total"] = round(row["total"] + bill.total_amount, 2)
+    return jsonify({"categories": items}), 200
+
+
+@bills_bp.route("/bills/<int:bill_id>/category", methods=["PUT"])
+def set_bill_category(bill_id):
+    """Quickly (re)categorize a bill without resubmitting the whole form. Body: { category }"""
+    bill = db.session.get(Bill, bill_id)
+    if not bill:
+        return jsonify({"error": "Bill not found"}), 404
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data.get("category"), str) or not data["category"].strip():
+        return jsonify({"error": "Category is required."}), 400
+    category, error = normalize_category(data["category"])
+    if error:
+        return jsonify({"error": error}), 400
+    bill.category = category
+    db.session.commit()
+    return jsonify({"message": "Category updated", "bill": bill.to_dict()}), 200
 
 
 @bills_bp.route("/bills/<int:bill_id>", methods=["GET"])
