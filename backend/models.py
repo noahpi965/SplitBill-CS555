@@ -294,3 +294,16 @@ class BillComment(db.Model):
             "mine":       viewer_id is not None and viewer_id == self.user_id,
             "created_at": self.created_at.isoformat(),
         }
+
+
+class SocialAccount(db.Model):
+    """Link between a SplitBill user and a third-party identity (US13)."""
+    __tablename__ = "social_accounts"
+
+    id          = db.Column(db.Integer, primary_key=True)
+    user_id     = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    provider    = db.Column(db.String(20), nullable=False)
+    provider_id = db.Column(db.String(120), nullable=False)
+    created_at  = db.Column(db.DateTime, default=datetime.utcnow)
+
+    __table_args__ = (db.UniqueConstraint("provider", "provider_id"),)

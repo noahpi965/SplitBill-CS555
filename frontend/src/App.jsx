@@ -15,6 +15,7 @@ import GroupDetail    from './pages/GroupDetail'
 import JoinGroup      from './pages/JoinGroup'
 import SettlementHistory from './pages/SettlementHistory'
 import Chat           from './pages/Chat'
+import Analytics      from './pages/Analytics'
 import Avatar         from './components/Avatar'
 import NotificationBell from './components/NotificationBell'
 import { clearSession, getStoredUser } from './api'
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/history',  label: 'Settlements',    icon: '🕑', desc: 'Review every completed payment with timestamps.' },
   { to: '/report',   label: 'Monthly Report', icon: '📊', desc: 'Review spending by month and category.' },
   { to: '/chat',     label: 'Chat',           icon: '💬', desc: 'Talk with your group in real time.' },
+  { to: '/analytics', label: 'My Spending',   icon: '📈', desc: 'See your own monthly spending, categories and trend.' },
 ]
 
 function Home({ user }) {
@@ -105,6 +107,7 @@ export default function App() {
           <Route path="/history"       element={<SettlementHistory />} />
           <Route path="/chat"          element={<Chat />} />
           <Route path="/groups/:id/chat" element={<Chat />} />
+          <Route path="/analytics"     element={<Analytics />} />
         </Routes>
       </main>
     </div>

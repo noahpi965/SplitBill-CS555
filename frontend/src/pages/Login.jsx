@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios, { storeSession } from '../api'
+import GoogleSignIn from '../components/GoogleSignIn'
 
 // US12: User Login
 export default function Login({ onAuth }) {
@@ -24,7 +25,7 @@ export default function Login({ onAuth }) {
   return (
     <div>
       <div className="page-header">
-        <span className="tag">US12</span>
+        <span className="tag">US12 · US13</span>
         <h2>Log in</h2>
         <p>Sign in to access your expense groups and dashboard.</p>
       </div>
@@ -43,6 +44,7 @@ export default function Login({ onAuth }) {
           </div>
         </form>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
+        <GoogleSignIn onSuccess={(session) => { onAuth(session); navigate('/') }} />
         <p className="muted"><Link to="/forgot-password">Forgot password?</Link></p>
         <p className="muted">Need an account? <Link to="/register">Register</Link></p>
       </div>
