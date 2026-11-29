@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Avatar from '../components/Avatar'
+import BillComments from '../components/BillComments'
 import { CategoryBadge, DEFAULT_CATEGORIES, useCategories } from '../components/categories'
 import axios, { getActiveGroupId } from '../api'
 
 // US04 / US09: View Group Bills + delete with confirmation
-// US23: category badges, filter and quick re-categorise
+// US23: category badges, filter and quick re-categorise · US33: comment thread per bill card
 export default function GroupBills() {
   const groupId = getActiveGroupId()
   const [bills, setBills] = useState([])
   const [avatars, setAvatars] = useState({})
+  const [counts, setCounts] = useState({})
   const [filter, setFilter] = useState('')
+  const [openComments, setOpenComments] = useState(null)
   const [error, setError] = useState('')
   const [pendingDelete, setPendingDelete] = useState(null)
   const [message, setMessage] = useState('')
@@ -24,6 +27,7 @@ export default function GroupBills() {
       .then(({ data }) => {
         setBills(data.bills)
         setAvatars(data.avatars || {})
+        setCounts(data.comment_counts || {})
       })
       .catch(() => setError('Could not load bills.'))
   }
@@ -63,9 +67,9 @@ export default function GroupBills() {
   return (
     <div>
       <div className="page-header">
-        <span className="tag">US04 · US09 · US23</span>
+        <span className="tag">US04 · US09 · US23 · US33</span>
         <h2>Group Bills</h2>
-        <p>All shared expenses recorded for your group. Categorise and filter them.</p>
+        <p>All shared expenses recorded for your group. Categorise them and discuss each bill.</p>
       </div>
       <div className="toolbar">
         <label htmlFor="category-filter">Category</label>
@@ -115,9 +119,20 @@ export default function GroupBills() {
                       <option key={c.name} value={c.name}>{c.icon} {c.name}</option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    aria-expanded={openComments === b.id}
+                    onClick={() => setOpenComments(openComments === b.id ? null : b.id)}
+                  >
+                    💬 Comments{counts[b.id] ? ` (${counts[b.id]})` : ''}
+                  </button>
                   <Link to={`/bills/${b.id}/edit`} className="btn btn-secondary btn-sm">Edit</Link>
                   <button type="button" className="btn btn-danger btn-sm" onClick={() => { setError(''); setMessage(''); setPendingDelete(b) }}>Delete</button>
                 </div>
+                {openComments === b.id && (
+                  <BillComments billId={b.id} onCountChange={n => setCounts(c => ({ ...c, [b.id]: n }))} />
+                )}
               </div>
             ))}
           </div>

@@ -69,10 +69,11 @@ export default function GroupDetail() {
   return (
     <div>
       <div className="page-header">
-        <span className="tag">US17 · US18 · US19 · US37</span>
+        <span className="tag">US17 · US18 · US19 · US32 · US37</span>
         <h2>{group.name}</h2>
         <p>{group.group_type} group · {group.member_count} member{group.member_count === 1 ? '' : 's'}</p>
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setActiveGroupId(group.id); setMessage('This group is now used for bills and balances.') }}>Use for bills</button>
+        {' '}<Link to={`/groups/${group.id}/chat`} className="btn btn-secondary btn-sm">💬 Group chat</Link>
         {' '}<Link to="/groups" className="btn btn-secondary btn-sm">All groups</Link>
       </div>
       {error && <div className="alert alert-error" role="alert">{error}</div>}

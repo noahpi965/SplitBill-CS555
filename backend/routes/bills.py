@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from flask import Blueprint, jsonify, request
 from categories import CATEGORIES, ICONS, normalize_category
 from extensions import db
-from models import Bill, BillParticipant, Group, Reminder, Settlement, User
+from models import Bill, BillComment, BillParticipant, Group, Reminder, Settlement, User
 from notify import notify_group
 from routes.auth import current_user
 from simplify import simplify_debts
@@ -349,6 +349,7 @@ def get_bills():
         query = query.filter(Bill.category == category)
     bills = query.order_by(Bill.created_at.desc(), Bill.id.desc()).all()
     body = {"group_id": group_id, "bills": [b.to_dict() for b in bills]}
+    body["comment_counts"] = _comment_counts([b.id for b in bills])
     body["category_icons"] = ICONS
     names = set()
     for b in bills:
@@ -358,6 +359,18 @@ def get_bills():
     if not bills:
         body["message"] = "No bills yet. Add one!"
     return jsonify(body), 200
+
+
+def _comment_counts(bill_ids):
+    if not bill_ids:
+        return {}
+    rows = (
+        db.session.query(BillComment.bill_id, db.func.count(BillComment.id))
+        .filter(BillComment.bill_id.in_(bill_ids))
+        .group_by(BillComment.bill_id)
+        .all()
+    )
+    return {str(bill_id): count for bill_id, count in rows}
 
 
 # ── US23: Categorize Expense Items ───────────────────────────────────────────
@@ -508,6 +521,7 @@ def delete_bill(bill_id):
         f'{actor.name if actor else "Someone"} deleted "{bill.title}"',
         exclude_user_id=actor.id if actor else None,
     )
+    BillComment.query.filter_by(bill_id=bill.id).delete()
     db.session.delete(bill)
     db.session.commit()
     return jsonify({"message": "Bill deleted", "id": bill_id}), 200
