@@ -42,7 +42,7 @@ Prep: `seed_demo.py` data (see README), two browser windows (Alice and Bob), `GO
 6. **US30 (2 min)** Balance → Bob clicks **I've paid**; balance unchanged, status *Awaiting Alice*. Alice sees it under *Payments awaiting approval* → **Approve** → debt settled, Bob is notified. Show **Reject** on another request.
 7. **US36 (1 min)** My Spending: totals, category split, vs-last-month, 6-month trend — Alice's *share*, not the group total.
 8. **US37 (1 min)** Group page → *Download CSV*; open in a spreadsheet.
-9. **Engineering (30 s)** Green CI badge, test counts (`pytest`: 112, `vitest`: 21).
+9. **Engineering (30 s)** Green CI badge, test counts (`pytest`: 115, `vitest`: 21).
 
 ## Retrospective — whole project journey (DRAFT: team to edit before submitting)
 
