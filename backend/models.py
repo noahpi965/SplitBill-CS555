@@ -213,3 +213,97 @@ class Notification(db.Model):
             "read":       self.read,
             "created_at": self.created_at.isoformat(),
         }
+
+
+class PaymentRequest(db.Model):
+    """A debtor's claim that they paid, awaiting the creditor's decision (US30)."""
+    __tablename__ = "payment_requests"
+
+    id            = db.Column(db.Integer, primary_key=True)
+    group_id      = db.Column(db.Integer, nullable=False)
+    from_user     = db.Column(db.String(80), nullable=False)  # debtor (payer)
+    to_user       = db.Column(db.String(80), nullable=False)  # creditor (approver)
+    amount        = db.Column(db.Float, nullable=False)
+    note          = db.Column(db.String(200), nullable=False, default="")
+    simplified    = db.Column(db.Boolean, nullable=False, default=False)
+    status        = db.Column(db.String(12), nullable=False, default="pending")
+    settlement_id = db.Column(db.Integer, nullable=True)
+    created_at    = db.Column(db.DateTime, default=datetime.utcnow)
+    resolved_at   = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self):
+        return {
+            "id":            self.id,
+            "group_id":      self.group_id,
+            "from":          self.from_user,
+            "to":            self.to_user,
+            "amount":        self.amount,
+            "note":          self.note,
+            "status":        self.status,
+            "settlement_id": self.settlement_id,
+            "created_at":    self.created_at.isoformat(),
+            "resolved_at":   self.resolved_at.isoformat() if self.resolved_at else None,
+        }
+
+
+class ChatMessage(db.Model):
+    """A message in a group's chat room (US32)."""
+    __tablename__ = "chat_messages"
+
+    id         = db.Column(db.Integer, primary_key=True)
+    group_id   = db.Column(db.Integer, db.ForeignKey("groups.id"), nullable=False)
+    user_id    = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    text       = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship("User")
+
+    def to_dict(self, viewer_id=None):
+        return {
+            "id":         self.id,
+            "group_id":   self.group_id,
+            "user_id":    self.user_id,
+            "name":       self.user.name,
+            "avatar":     self.user.avatar,
+            "text":       self.text,
+            "mine":       viewer_id is not None and viewer_id == self.user_id,
+            "created_at": self.created_at.isoformat(),
+        }
+
+
+class BillComment(db.Model):
+    """A comment attached to one specific bill (US33)."""
+    __tablename__ = "bill_comments"
+
+    id         = db.Column(db.Integer, primary_key=True)
+    bill_id    = db.Column(db.Integer, db.ForeignKey("bills.id"), nullable=False)
+    user_id    = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    text       = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship("User")
+
+    def to_dict(self, viewer_id=None):
+        return {
+            "id":         self.id,
+            "bill_id":    self.bill_id,
+            "user_id":    self.user_id,
+            "name":       self.user.name,
+            "avatar":     self.user.avatar,
+            "text":       self.text,
+            "mine":       viewer_id is not None and viewer_id == self.user_id,
+            "created_at": self.created_at.isoformat(),
+        }
+
+
+class SocialAccount(db.Model):
+    """Link between a SplitBill user and a third-party identity (US13)."""
+    __tablename__ = "social_accounts"
+
+    id          = db.Column(db.Integer, primary_key=True)
+    user_id     = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    provider    = db.Column(db.String(20), nullable=False)
+    provider_id = db.Column(db.String(120), nullable=False)
+    created_at  = db.Column(db.DateTime, default=datetime.utcnow)
+
+    __table_args__ = (db.UniqueConstraint("provider", "provider_id"),)
