@@ -440,3 +440,23 @@ code { background: var(--cream-100); border: 1px solid var(--border); border-rad
 @media (max-width: 760px) {
   .bell-panel { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; }
 }
+
+/* US23 categories */
+.cat-badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #F7E6D6; color: var(--accent-dark); }
+
+/* Bill cards */
+.bill-list { display: flex; flex-direction: column; gap: 16px; }
+.bill-list .card + .card { margin-top: 0; }
+.bill-card { padding: 20px 22px; }
+.bill-card h3 { margin: 0 0 6px; }
+.bill-card-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 10px; }
+.bill-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.bill-meta .avatar, .bill-meta .avatar-img { width: 22px; height: 22px; font-size: 11px; vertical-align: middle; }
+.bill-total { font-size: 22px; }
+.bill-card-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.bill-card-actions select { padding: 5px 8px; font-size: 13px; }
+
+/* US30 payments */
+.status-pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.status-pill.pending { background: #FFF6E5; color: #9A6B12; }
+.payment-row { align-items: center; gap: 12px; flex-wrap: wrap; }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import axios from '../api'
+import { CategorySelect, useCategories } from '../components/categories'
 
 // US07 + US10: Edit an existing bill and optionally remove a participant
 export default function EditBill() {
@@ -11,6 +12,7 @@ export default function EditBill() {
   const [warning, setWarning] = useState('')
   const [errors, setErrors] = useState({})
   const [pending, setPending] = useState(null)
+  const categories = useCategories()
 
   useEffect(() => {
     axios.get(`/api/bills/${id}`)
@@ -109,7 +111,7 @@ export default function EditBill() {
   return (
     <div>
       <div className="page-header">
-        <span className="tag">US07 · US10</span>
+        <span className="tag">US07 · US10 · US23</span>
         <h2>Edit Bill</h2>
         <p>Correct the amount, details, or participants. Balances update immediately.</p>
       </div>
@@ -127,10 +129,9 @@ export default function EditBill() {
             <label htmlFor="paid_by">Paid by</label>
             <input id="paid_by" value={form.paid_by} onChange={e => setForm({ ...form, paid_by: e.target.value })} />
           </div>
-          // added this let me know if it's ok 
           <div className="field full">
             <label htmlFor="category">Category</label>
-            <input id="category" value={form.category || ''} onChange={e => setForm({ ...form, category: e.target.value })} />
+            <CategorySelect value={form.category} categories={categories} onChange={category => setForm({ ...form, category })} />
           </div>
           <div className="field full">
             <label>Participants</label>
