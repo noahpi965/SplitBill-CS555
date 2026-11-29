@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask
 from flask_cors import CORS
 
@@ -12,11 +14,12 @@ def create_app(testing=False):
         app.config["TESTING"] = True
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
     else:
-        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///splitbill.db"
+        # DATABASE_URL lets you point at a throw-away database (e.g. for demos).
+        app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///splitbill.db")
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-    CORS(app)
+    CORS(app, expose_headers=["Content-Disposition"])
     db.init_app(app)
 
     # Register models so SQLAlchemy can create tables
@@ -33,6 +36,12 @@ def create_app(testing=False):
     app.register_blueprint(reports_bp, url_prefix="/api")
     app.register_blueprint(auth_bp,    url_prefix="/api")
     app.register_blueprint(groups_bp,  url_prefix="/api")
+
+    # Sprint 4
+    from routes.notifications import notifications_bp
+    from routes.export        import export_bp
+    for bp in (notifications_bp, export_bp):
+        app.register_blueprint(bp, url_prefix="/api")
 
     with app.app_context():
         db.create_all()

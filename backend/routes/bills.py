@@ -4,6 +4,8 @@ from datetime import datetime, timedelta
 from flask import Blueprint, jsonify, request
 from extensions import db
 from models import Bill, BillParticipant, Group, Reminder, Settlement, User
+from notify import notify_group
+from routes.auth import current_user
 from simplify import simplify_debts
 
 bills_bp = Blueprint("bills", __name__)
@@ -310,6 +312,13 @@ def add_bill():
         bill.participants.append(BillParticipant(user_name=name, share=share))
 
     db.session.add(bill)
+    db.session.flush()
+    actor = current_user()
+    notify_group(
+        bill.group_id, "bill_added",
+        f'{actor.name if actor else bill.paid_by} added "{bill.title}" (${bill.total_amount:.2f})',
+        exclude_user_id=actor.id if actor else None, bill_id=bill.id,
+    )
     db.session.commit()
 
     return jsonify({"message": "Bill created", "bill": bill.to_dict()}), 201
@@ -426,6 +435,12 @@ def update_bill(bill_id):
     )
     _replace_participants(bill, cleaned["participants"], shares)
 
+    actor = current_user()
+    notify_group(
+        bill.group_id, "bill_updated",
+        f'{actor.name if actor else "Someone"} edited "{bill.title}"',
+        exclude_user_id=actor.id if actor else None, bill_id=bill.id,
+    )
     db.session.commit()
     body = {"message": "Bill updated", "bill": bill.to_dict()}
     if warnings:
@@ -439,6 +454,12 @@ def delete_bill(bill_id):
     bill = db.session.get(Bill, bill_id)
     if not bill:
         return jsonify({"error": "Bill not found"}), 404
+    actor = current_user()
+    notify_group(
+        bill.group_id, "bill_deleted",
+        f'{actor.name if actor else "Someone"} deleted "{bill.title}"',
+        exclude_user_id=actor.id if actor else None,
+    )
     db.session.delete(bill)
     db.session.commit()
     return jsonify({"message": "Bill deleted", "id": bill_id}), 200

@@ -37,6 +37,20 @@ export function clearSession() {
   localStorage.removeItem(USER_KEY)
 }
 
+// US37: fetch a file with the auth header and hand it to the browser as a download.
+export async function downloadFile(url, params = {}, fallbackName = 'download') {
+  const res = await axios.get(url, { params, responseType: 'blob' })
+  const match = /filename="?([^";]+)"?/.exec(res.headers['content-disposition'] || '')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(res.data)
+  link.download = match ? match[1] : fallbackName
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  return link.download
+}
+
 axios.interceptors.request.use((config) => {
   const session = getStoredUser()
   if (session?.token) {
