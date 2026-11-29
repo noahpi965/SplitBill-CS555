@@ -41,7 +41,10 @@ def create_app(testing=False):
     from routes.notifications import notifications_bp
     from routes.export        import export_bp
     from routes.payments      import payments_bp
-    for bp in (notifications_bp, export_bp, payments_bp):
+    from routes.chat          import chat_bp
+    from routes.comments      import comments_bp
+    for bp in (notifications_bp, export_bp, payments_bp, chat_bp,
+               comments_bp):
         app.register_blueprint(bp, url_prefix="/api")
 
     with app.app_context():

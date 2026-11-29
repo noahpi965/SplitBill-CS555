@@ -244,3 +244,53 @@ class PaymentRequest(db.Model):
             "created_at":    self.created_at.isoformat(),
             "resolved_at":   self.resolved_at.isoformat() if self.resolved_at else None,
         }
+
+
+class ChatMessage(db.Model):
+    """A message in a group's chat room (US32)."""
+    __tablename__ = "chat_messages"
+
+    id         = db.Column(db.Integer, primary_key=True)
+    group_id   = db.Column(db.Integer, db.ForeignKey("groups.id"), nullable=False)
+    user_id    = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    text       = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship("User")
+
+    def to_dict(self, viewer_id=None):
+        return {
+            "id":         self.id,
+            "group_id":   self.group_id,
+            "user_id":    self.user_id,
+            "name":       self.user.name,
+            "avatar":     self.user.avatar,
+            "text":       self.text,
+            "mine":       viewer_id is not None and viewer_id == self.user_id,
+            "created_at": self.created_at.isoformat(),
+        }
+
+
+class BillComment(db.Model):
+    """A comment attached to one specific bill (US33)."""
+    __tablename__ = "bill_comments"
+
+    id         = db.Column(db.Integer, primary_key=True)
+    bill_id    = db.Column(db.Integer, db.ForeignKey("bills.id"), nullable=False)
+    user_id    = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    text       = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship("User")
+
+    def to_dict(self, viewer_id=None):
+        return {
+            "id":         self.id,
+            "bill_id":    self.bill_id,
+            "user_id":    self.user_id,
+            "name":       self.user.name,
+            "avatar":     self.user.avatar,
+            "text":       self.text,
+            "mine":       viewer_id is not None and viewer_id == self.user_id,
+            "created_at": self.created_at.isoformat(),
+        }
