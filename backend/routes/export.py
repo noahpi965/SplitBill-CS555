@@ -14,7 +14,7 @@ HEADER = ["Date", "Type", "Description", "Category", "Paid By", "Amount", "Detai
 
 
 def _safe(value):
-    """Neutralise spreadsheet formulas (CSV injection) in user-entered text."""
+    """Neutralise spreadsheet formulas (CSV injection) in user-entered text"""
     text = "" if value is None else str(value)
     return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
@@ -29,7 +29,7 @@ def _parse_day(raw, field):
 
 
 def build_ledger_rows(group_id, start=None, end=None):
-    """Chronological ledger entries (bills + settled payments) as CSV rows."""
+    """Chronological ledger entries (bills + settled payments) as CSV rows"""
     entries = []
     for bill in Bill.query.filter_by(group_id=group_id).all():
         entries.append((bill.created_at, 0, bill.id, [
