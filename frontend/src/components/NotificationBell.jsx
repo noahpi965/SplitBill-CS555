@@ -9,8 +9,8 @@ export function describeTarget(n) {
   return n.bill_id ? '/bills' : '/'
 }
 
-// US34: bell with an unread badge. Polls the API and, if the user allows it,
-// also raises native browser notifications for new activity.
+// US34: bell with an unread badge. Polls the API and raises
+// native browser notifications for new activity if allowed by user
 export default function NotificationBell() {
   const navigate = useNavigate()
   const [items, setItems] = useState([])
