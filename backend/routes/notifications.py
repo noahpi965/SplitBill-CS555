@@ -11,7 +11,7 @@ notifications_bp = Blueprint("notifications", __name__)
 @notifications_bp.route("/notifications", methods=["GET"])
 def list_notifications():
     """
-    Notifications for the signed-in user, newest first.
+    Notifications for the signed-in user (newest first).
     Query params: ?unread=true  only unread
                   ?after=<id>   only notifications newer than this id (used for polling)
     """
