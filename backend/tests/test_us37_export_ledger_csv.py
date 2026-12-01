@@ -1,4 +1,4 @@
-"""US37: Export Group Ledger to CSV."""
+"""US37: Export Group Ledger to CSV"""
 import csv
 import io
 
