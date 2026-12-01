@@ -11,6 +11,7 @@ export default function GroupDetail() {
   const [members, setMembers] = useState([])
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [switchedTo, setSwitchedTo] = useState(null)
   const [range, setRange] = useState({ start: '', end: '' })
 
   const load = () => {
@@ -72,7 +73,7 @@ export default function GroupDetail() {
         <span className="tag">US17 · US18 · US19 · US32 · US37</span>
         <h2>{group.name}</h2>
         <p>{group.group_type} group · {group.member_count} member{group.member_count === 1 ? '' : 's'}</p>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setActiveGroupId(group.id); setMessage('This group is now used for bills and balances.') }}>Use for bills</button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setActiveGroupId(group.id); setSwitchedTo(group.name) }}>Use for bills</button>
         {' '}<Link to={`/groups/${group.id}/chat`} className="btn btn-secondary btn-sm">💬 Group chat</Link>
         {' '}<Link to="/groups" className="btn btn-secondary btn-sm">All groups</Link>
       </div>
@@ -128,6 +129,18 @@ export default function GroupDetail() {
             <input type="checkbox" checked={group.simplify_debts} onChange={e => toggleSimplify(e.target.checked)} />
             Simplify Debts (minimise the number of payments)
           </label>
+        </div>
+      )}
+
+      {switchedTo && (
+        <div className="modal-backdrop" onClick={() => setSwitchedTo(null)}>
+          <div className="modal" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
+            <h3>✅ Group switched</h3>
+            <p><strong>{switchedTo}</strong> is now used for bills and balances.</p>
+            <div className="form-actions">
+              <button type="button" className="btn" autoFocus onClick={() => setSwitchedTo(null)}>OK</button>
+            </div>
+          </div>
         </div>
       )}
     </div>

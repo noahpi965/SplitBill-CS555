@@ -13,6 +13,7 @@ export default function Groups() {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [switchedTo, setSwitchedTo] = useState(null)
 
   const load = () => {
     axios.get('/api/groups')
@@ -93,13 +94,25 @@ export default function Groups() {
                 {g.id === activeId && <span className="chip">active</span>}
               </span>
               <span className="row-actions">
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setActiveGroupId(g.id); load() }}>Use for bills</button>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setActiveGroupId(g.id); setSwitchedTo(g.name); load() }}>Use for bills</button>
                 <Link to={`/groups/${g.id}`} className="btn btn-sm">Open</Link>
               </span>
             </div>
           ))
         }
       </div>
+
+      {switchedTo && (
+        <div className="modal-backdrop" onClick={() => setSwitchedTo(null)}>
+          <div className="modal" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
+            <h3>✅ Group switched</h3>
+            <p><strong>{switchedTo}</strong> is now used for bills and balances.</p>
+            <div className="form-actions">
+              <button type="button" className="btn" autoFocus onClick={() => setSwitchedTo(null)}>OK</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
