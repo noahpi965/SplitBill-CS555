@@ -11,6 +11,7 @@ PAGE_SIZE = 100
 
 
 # ── US32: In-App Group Chat Room ─────────────────────────────────────────────
+# Changes made for group chats
 @chat_bp.route("/groups/<int:group_id>/messages", methods=["GET"])
 def list_messages(group_id):
     """
