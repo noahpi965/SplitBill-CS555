@@ -189,30 +189,19 @@ class Reminder(db.Model):
             "sent_at":   self.created_at.isoformat(),
         }
 
+
 # ── Sprint 4 models ──────────────────────────────────────────────────────────
-class Notification(db.Model):
-    """In-app notification about bill / payment activity (US34)."""
-    __tablename__ = "notifications"
+class SocialAccount(db.Model):
+    """Link between a SplitBill user and a third-party identity (US13)."""
+    __tablename__ = "social_accounts"
 
-    id         = db.Column(db.Integer, primary_key=True)
-    user_id    = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    group_id   = db.Column(db.Integer, nullable=True)
-    bill_id    = db.Column(db.Integer, nullable=True)
-    kind       = db.Column(db.String(30), nullable=False)
-    message    = db.Column(db.String(300), nullable=False)
-    read       = db.Column(db.Boolean, nullable=False, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    id          = db.Column(db.Integer, primary_key=True)
+    user_id     = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    provider    = db.Column(db.String(20), nullable=False)
+    provider_id = db.Column(db.String(120), nullable=False)
+    created_at  = db.Column(db.DateTime, default=datetime.utcnow)
 
-    def to_dict(self):
-        return {
-            "id":         self.id,
-            "kind":       self.kind,
-            "message":    self.message,
-            "group_id":   self.group_id,
-            "bill_id":    self.bill_id,
-            "read":       self.read,
-            "created_at": self.created_at.isoformat(),
-        }
+    __table_args__ = (db.UniqueConstraint("provider", "provider_id"),)
 
 
 class PaymentRequest(db.Model):
@@ -296,14 +285,26 @@ class BillComment(db.Model):
         }
 
 
-class SocialAccount(db.Model):
-    """Link between a SplitBill user and a third-party identity (US13)."""
-    __tablename__ = "social_accounts"
+class Notification(db.Model):
+    """In-app notification about bill / payment activity (US34)."""
+    __tablename__ = "notifications"
 
-    id          = db.Column(db.Integer, primary_key=True)
-    user_id     = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    provider    = db.Column(db.String(20), nullable=False)
-    provider_id = db.Column(db.String(120), nullable=False)
-    created_at  = db.Column(db.DateTime, default=datetime.utcnow)
+    id         = db.Column(db.Integer, primary_key=True)
+    user_id    = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    group_id   = db.Column(db.Integer, nullable=True)
+    bill_id    = db.Column(db.Integer, nullable=True)
+    kind       = db.Column(db.String(30), nullable=False)
+    message    = db.Column(db.String(300), nullable=False)
+    read       = db.Column(db.Boolean, nullable=False, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    __table_args__ = (db.UniqueConstraint("provider", "provider_id"),)
+    def to_dict(self):
+        return {
+            "id":         self.id,
+            "kind":       self.kind,
+            "message":    self.message,
+            "group_id":   self.group_id,
+            "bill_id":    self.bill_id,
+            "read":       self.read,
+            "created_at": self.created_at.isoformat(),
+        }

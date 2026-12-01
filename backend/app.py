@@ -38,15 +38,15 @@ def create_app(testing=False):
     app.register_blueprint(groups_bp,  url_prefix="/api")
 
     # Sprint 4
-    from routes.notifications import notifications_bp
-    from routes.export        import export_bp
+    from routes.social        import social_bp
     from routes.payments      import payments_bp
     from routes.chat          import chat_bp
     from routes.comments      import comments_bp
-    from routes.social        import social_bp
+    from routes.notifications import notifications_bp
     from routes.analytics     import analytics_bp
-    for bp in (notifications_bp, export_bp, payments_bp, chat_bp,
-               comments_bp, social_bp, analytics_bp):
+    from routes.export        import export_bp
+    for bp in (social_bp, payments_bp, chat_bp, comments_bp,
+               notifications_bp, analytics_bp, export_bp):
         app.register_blueprint(bp, url_prefix="/api")
 
     with app.app_context():

@@ -128,7 +128,7 @@ export default function GroupBills() {
                     💬 Comments{counts[b.id] ? ` (${counts[b.id]})` : ''}
                   </button>
                   <Link to={`/bills/${b.id}/edit`} className="btn btn-secondary btn-sm">Edit</Link>
-                  <button type="button" className="btn btn-danger btn-sm" onClick={() => { setError(''); setMessage(''); setPendingDelete(b) }}>Delete</button>
+                  <button type="button" className="btn btn-danger btn-sm" onClick={() => setPendingDelete(b)}>Delete</button>
                 </div>
                 {openComments === b.id && (
                   <BillComments billId={b.id} onCountChange={n => setCounts(c => ({ ...c, [b.id]: n }))} />

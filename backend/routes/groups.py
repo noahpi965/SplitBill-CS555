@@ -117,7 +117,7 @@ def list_members(group_id):
         "members": [m.to_dict() for m in group.members],
     }), 200
 
-#Added features for US19
+
 # ── US19: Remove Member from Group ───────────────────────────────────────────
 @groups_bp.route("/groups/<int:group_id>/members/<int:member_id>", methods=["DELETE"])
 def remove_member(group_id, member_id):
@@ -144,7 +144,7 @@ def remove_member(group_id, member_id):
     db.session.commit()
     return jsonify({"message": f"{target.user.name} removed", "id": member_id}), 200
 
-# Made changes here, let me know if they are good for the user story 
+
 # ── US17: Join Group via Invite Link or QR Code ──────────────────────────────
 @groups_bp.route("/invites/<code>", methods=["GET"])
 def preview_invite(code):
