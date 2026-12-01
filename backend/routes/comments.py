@@ -21,6 +21,7 @@ def _bill_or_error(bill_id):
 
 
 # ── US33: Comment on Specific Bill Cards ─────────────────────────────────────
+#Changes made for comments 
 @comments_bp.route("/bills/<int:bill_id>/comments", methods=["GET"])
 def list_comments(bill_id):
     bill, user, err = _bill_or_error(bill_id)
