@@ -1,4 +1,4 @@
-"""US34: Bill Activity Push Notifications."""
+"""US34: Bill Activity Push Notifications"""
 
 
 def _notes(client, headers, **params):
@@ -32,7 +32,7 @@ class TestUS34BillNotifications:
 
         kinds = [n["kind"] for n in _notes(client, trio["bob_h"])["notifications"]]
 
-        assert kinds == ["bill_deleted", "bill_updated", "bill_added"]  # newest first
+        assert kinds == ["bill_deleted", "bill_updated", "bill_added"]
 
     def test_unread_count_and_mark_as_read(self, client, trio):
         _add(client, trio, trio["alice_h"], "One")
