@@ -85,7 +85,7 @@ def providers():
     return jsonify({"google": {"enabled": bool(client_id), "client_id": client_id or None}}), 200
 
 
-# ── US13: Social Media Third-Party Login ─────────────────────────────────────
+# ── US13: Social Media Third-Party Login ───────────────────────────────────
 @social_bp.route("/auth/social/<provider>", methods=["POST"])
 def social_login(provider):
     """Body JSON: { credential }  — the provider's ID token."""
