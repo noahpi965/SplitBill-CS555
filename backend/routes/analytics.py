@@ -39,7 +39,7 @@ def _user_shares(user, start, end):
                 yield bill, round(p.share * 100)
 
 
-# ── US36: Monthly Personal Spending Analytics ────────────────────────────────
+# ── US36: Monthly Personal Spending Analytics ───────────────────────────────
 @analytics_bp.route("/analytics/monthly", methods=["GET"])
 def personal_monthly():
     """
